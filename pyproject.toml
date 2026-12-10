@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 # Training, evaluation and inference:
 dependencies = [
     "torch>=2.6",
-    "numpy>=1.26,<2",
+    "numpy>=1.26",
     "scipy>=1.11",
     "lightning>=2.4",
     "omegaconf>=2.3",
@@ -81,3 +81,11 @@ include = ["gtf*"]
 
 [tool.ruff]
 line-length = 175
+
+[tool.uv]
+# sam3 pins numpy<2, but vllm>=0.15 (needed for Molmo2) requires numpy>=2 through opencv; sam3 works with numpy 2.
+override-dependencies = ["numpy>=2"]
+
+[tool.uv.extra-build-dependencies]
+# chumpy's setup.py imports pip, which uv's isolated build environment does not include.
+chumpy = ["pip"]
