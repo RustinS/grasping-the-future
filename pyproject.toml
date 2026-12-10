@@ -89,3 +89,10 @@ override-dependencies = ["numpy>=2"]
 [tool.uv.extra-build-dependencies]
 # chumpy's setup.py imports pip, which uv's isolated build environment does not include.
 chumpy = ["pip"]
+# torch-scatter builds from source and its setup.py imports torch: build it against the torch already installed.
+torch-scatter = [{ requirement = "torch", match-runtime = true }]
+
+# match-runtime needs static metadata; torch-scatter has no runtime dependencies.
+[[tool.uv.dependency-metadata]]
+name = "torch-scatter"
+requires-dist = []
