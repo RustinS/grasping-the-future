@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 # Training, evaluation and inference:
 dependencies = [
     "torch>=2.6",
-    "numpy>=1.26,<2",
+    "numpy>=1.26",
     "scipy>=1.11",
     "lightning>=2.4",
     "omegaconf>=2.3",
@@ -57,7 +57,7 @@ corpus = [
 # Extracting trajectories from video (gtf/extraction); third-party/setup.sh extraction adds the source builds.
 extraction = [
     "gtf[corpus]",
-    "vllm>=0.19",
+    "vllm>=0.19,<0.20",  # 0.19 pins torch 2.10; later versions move torch
     "sam3 @ git+https://github.com/facebookresearch/sam3@f6e51f59500a87c576c2df2323ce56b9fd7a12de",
     "pandas>=2.2",
     "pyarrow>=15",
@@ -81,3 +81,24 @@ include = ["gtf*"]
 
 [tool.ruff]
 line-length = 175
+
+[tool.uv]
+# sam3 pins numpy<2, but vllm>=0.15 (needed for Molmo2) requires numpy>=2 through opencv; sam3 works with numpy 2.
+override-dependencies = ["numpy>=2"]
+
+[tool.uv.extra-build-dependencies]
+# chumpy's setup.py imports pip, which uv's isolated build environment does not include.
+chumpy = ["pip"]
+# torch-scatter builds from source and its setup.py imports torch: build it against the torch already installed.
+torch-scatter = [{ requirement = "torch", match-runtime = true }]
+# Same for flash-attn (no PyPI wheel; its setup.py imports torch).
+flash-attn = [{ requirement = "torch", match-runtime = true }]
+
+# match-runtime needs static metadata; torch-scatter has no runtime dependencies.
+[[tool.uv.dependency-metadata]]
+name = "torch-scatter"
+requires-dist = []
+
+[[tool.uv.dependency-metadata]]
+name = "flash-attn"
+requires-dist = ["torch", "einops"]

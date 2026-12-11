@@ -36,11 +36,14 @@ This repository contains:
 
 Tested on Linux with Python 3.11, PyTorch 2.10 and CUDA 12.9 on H100 and B300 GPUs.
 
+Some dependencies (torch-scatter, flash-attn and the third-party code) build from source: have the CUDA toolkit
+(`nvcc`) on your `PATH` before installing. The first install takes a while.
+
 ```bash
 git clone https://github.com/RustinS/grasping-the-future.git
 cd grasping-the-future
 uv venv --python 3.11 .venv && source .venv/bin/activate
-uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu129
+uv pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu129
 uv pip install -e .                      # model, training and evaluation
 uv pip install -e ".[corpus]"            # + inference on new data and building a training corpus
 uv pip install -e ".[extraction]"        # + extracting trajectories from video
